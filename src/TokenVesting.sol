@@ -12,6 +12,8 @@ contract TokenVesting {
     uint256 public immutable end;
 
     error ZeroAddress();
+    error ZeroAllocation();
+    error InvalidSchedule();
 
     constructor (
         address _token,
@@ -27,6 +29,14 @@ contract TokenVesting {
 
         if (_beneficiary == address(0)) {
             revert ZeroAddress();
+        }
+
+        if (_allocation == 0) {
+            revert ZeroAllocation();
+        }
+
+        if (_start > _cliff || _cliff >= _end) {
+            revert InvalidSchedule();
         }
 
         token = _token;
