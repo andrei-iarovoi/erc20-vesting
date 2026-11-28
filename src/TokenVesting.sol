@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: MIT
+// Compatible with OpenZeppelin Contracts ^5.7.0
+pragma solidity ^0.8.27;
+
+contract TokenVesting {
+ 
+    address public immutable token;
+    address public immutable beneficiary;
+    uint256 public immutable allocation;
+    uint256 public immutable start;
+    uint256 public immutable cliff;
+    uint256 public immutable end;
+
+    constructor (
+        address _token,
+        address _beneficiary,
+        uint256 _allocation,
+        uint256 _start,
+        uint256 _cliff,
+        uint256 _end
+    ) {
+        
+    }
+}
