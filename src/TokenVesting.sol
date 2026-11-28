@@ -19,6 +19,11 @@ contract TokenVesting {
         uint256 _cliff,
         uint256 _end
     ) {
-        
+        token = _token;
+        beneficiary = _beneficiary;
+        allocation = _allocation;
+        start = _start;
+        cliff = _cliff;
+        end = _end;
     }
 }
