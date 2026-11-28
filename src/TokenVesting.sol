@@ -11,6 +11,8 @@ contract TokenVesting {
     uint256 public immutable cliff;
     uint256 public immutable end;
 
+    error ZeroAddress();
+
     constructor (
         address _token,
         address _beneficiary,
@@ -19,6 +21,14 @@ contract TokenVesting {
         uint256 _cliff,
         uint256 _end
     ) {
+        if (_token == address(0)) {
+            revert ZeroAddress();
+        }
+
+        if (_beneficiary == address(0)) {
+            revert ZeroAddress();
+        }
+
         token = _token;
         beneficiary = _beneficiary;
         allocation = _allocation;
