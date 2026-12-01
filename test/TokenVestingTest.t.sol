@@ -244,4 +244,25 @@ contract TokenVestingTest is Test {
         assertEq(tokenVesting.vestedAmount(250), 100);
     }
 
+    function test_VestedAmountRoundsDown() public {
+        address token = address(1);
+        address beneficiary = address(2);
+        uint256 allocation = 10;
+        uint256 start = 100;
+        uint256 cliff = 100;
+        uint256 end = 103;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+
+        // 10 * 1 / 3 = 3.333..., should round down to 3
+        assertEq(tokenVesting.vestedAmount(101), 3);
+    }
+
 }
