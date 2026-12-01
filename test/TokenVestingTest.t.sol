@@ -8,6 +8,7 @@ contract TokenVestingTest is Test {
     TokenVesting public tokenVesting;
 
     function test_Constructor() public {
+
         address token = address(1);
         address beneficiary = address(2);
         uint256 allocation = 1_000;
@@ -30,5 +31,26 @@ contract TokenVestingTest is Test {
         assertEq(tokenVesting.start(), start);
         assertEq(tokenVesting.cliff(), cliff);
         assertEq(tokenVesting.end(), end);
+    }
+
+    function test_RevertWhen_TokenIsZero() public {
+
+        address token = address(0);
+        address beneficiary = address(2);
+        uint256 allocation = 1_000;
+        uint256 start = 100;
+        uint256 cliff = 200;
+        uint256 end = 300;
+
+        vm.expectRevert(TokenVesting.ZeroAddress.selector);
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
     }
 }
