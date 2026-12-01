@@ -202,4 +202,25 @@ contract TokenVestingTest is Test {
         assertEq(tokenVesting.vestedAmount(175), 75);
     }
 
+    function test_VestedAmountAroundCliff() public {
+        address token = address(1);
+        address beneficiary = address(2);
+        uint256 allocation = 100;
+        uint256 start = 100;
+        uint256 cliff = 140;
+        uint256 end = 200;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+
+        assertEq(tokenVesting.vestedAmount(139), 0);
+        assertEq(tokenVesting.vestedAmount(140), 40);
+    }
+
 }
