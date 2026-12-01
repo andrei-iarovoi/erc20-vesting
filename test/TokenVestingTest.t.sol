@@ -53,4 +53,25 @@ contract TokenVestingTest is Test {
             end
         );
     }
+
+    function test_RevertWhen_BeneficiaryIsZero() public {
+
+        address token = address(1);
+        address beneficiary = address(0);
+        uint256 allocation = 1_000;
+        uint256 start = 100;
+        uint256 cliff = 200;
+        uint256 end = 300;
+
+        vm.expectRevert(TokenVesting.ZeroAddress.selector);
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+    }
 }
