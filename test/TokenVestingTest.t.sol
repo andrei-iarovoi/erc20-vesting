@@ -138,4 +138,47 @@ contract TokenVestingTest is Test {
         );
     }
 
+    function test_RevertWhen_CliffMoreThanEnd() public {
+        
+        address token = address(1);
+        address beneficiary = address(2);
+        uint256 allocation = 1_000;
+        uint256 start = 100;
+        uint256 cliff = 400;
+        uint256 end = 300;
+
+        vm.expectRevert(TokenVesting.InvalidSchedule.selector);
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+    }
+
+    function test_ConstructorWhenStartEqualsCliff() public {
+        
+        address token = address(1);
+        address beneficiary = address(2);
+        uint256 allocation = 1_000;
+        uint256 start = 200;
+        uint256 cliff = 200;
+        uint256 end = 300;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+        assertEq(tokenVesting.start(), start);
+        assertEq(tokenVesting.cliff(), cliff);
+        assertEq(tokenVesting.end(), end);
+    }
+
 }
