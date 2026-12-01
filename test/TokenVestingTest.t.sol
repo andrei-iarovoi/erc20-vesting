@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.27;
+
+import {Test} from "forge-std/Test.sol";
+import {TokenVesting} from "../src/TokenVesting.sol";
+
+contract TokenVestingTest is Test {
+    TokenVesting public tokenVesting;
+
+    function test_Constructor() public {
+        address token = address(1);
+        address beneficiary = address(2);
+        uint256 allocation = 1_000;
+        uint256 start = 100;
+        uint256 cliff = 200;
+        uint256 end = 300;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+
+        assertEq(tokenVesting.token(), token);
+        assertEq(tokenVesting.beneficiary(), beneficiary);
+        assertEq(tokenVesting.allocation(), allocation);
+        assertEq(tokenVesting.start(), start);
+        assertEq(tokenVesting.cliff(), cliff);
+        assertEq(tokenVesting.end(), end);
+    }
+}
