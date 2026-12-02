@@ -2,6 +2,8 @@
 // Compatible with OpenZeppelin Contracts ^5.7.0
 pragma solidity ^0.8.27;
 
+import {Math} from "lib/openzeppelin-contracts/contracts/utils/math/Math.sol";
+
 contract TokenVesting {
  
     address public immutable token;
@@ -10,6 +12,7 @@ contract TokenVesting {
     uint256 public immutable start;
     uint256 public immutable cliff;
     uint256 public immutable end;
+    uint256 public released;
 
     error ZeroAddress();
     error ZeroAllocation();
@@ -45,5 +48,21 @@ contract TokenVesting {
         start = _start;
         cliff = _cliff;
         end = _end;
+    }
+
+    function vestedAmount(uint256 timestamp) public view returns (uint256) {
+        if (timestamp < cliff) {
+            return 0;
+        } else if (timestamp >= end) {
+            return allocation;
+        } else {
+            uint256 elapsedTime = timestamp - start;
+            uint256 totalVestingTime = end - start;
+            return Math.mulDiv(allocation, elapsedTime, totalVestingTime);
+        }
+    }
+
+    function claimableAmount() public view returns (uint256) {
+        return vestedAmount(block.timestamp) - released;
     }
 }
