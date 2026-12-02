@@ -287,4 +287,27 @@ contract TokenVestingTest is Test {
         assertEq(tokenVesting.claimableAmount(), 50);
     }
 
+    function test_RevertWhen_CallerIsNotBeneficiary() public {
+        
+        address token = address(1);
+        address beneficiary = address(2);
+        uint256 allocation = 100;
+        uint256 start = 100;
+        uint256 cliff = 140;
+        uint256 end = 200;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+
+        vm.expectRevert(TokenVesting.Unauthorized.selector);
+        tokenVesting.release();
+
+    }
+
 }
