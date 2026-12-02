@@ -3,9 +3,11 @@ pragma solidity ^0.8.27;
 
 import {Test} from "forge-std/Test.sol";
 import {TokenVesting} from "../src/TokenVesting.sol";
+import {StudyToken} from "../src/StudyToken.sol";
 
 contract TokenVestingTest is Test {
     TokenVesting public tokenVesting;
+    StudyToken public studyToken;
 
     function test_Constructor() public {
 
@@ -332,7 +334,90 @@ contract TokenVestingTest is Test {
         vm.prank(beneficiary);
         vm.expectRevert(TokenVesting.NothingToRelease.selector);
         tokenVesting.release();
-
     }
+
+    function test_RevertWhen_InsufficientFunding() public {
+        
+        studyToken = new StudyToken();
+
+        address token = address(studyToken);
+        address beneficiary = address(2);
+        uint256 allocation = 100;
+        uint256 start = 100;
+        uint256 cliff = 140;
+        uint256 end = 200;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+
+        vm.warp(150);
+        vm.prank(beneficiary);
+        vm.expectRevert(TokenVesting.InsufficientFunding.selector);
+        tokenVesting.release();
+    }
+
+    function test_RevertWhen_PartiallyFunded() public {
+            
+        studyToken = new StudyToken();
+
+        address token = address(studyToken);
+        address beneficiary = address(2);
+        uint256 allocation = 100;
+        uint256 start = 100;
+        uint256 cliff = 140;
+        uint256 end = 200;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+
+        assertTrue(studyToken.transfer(address(tokenVesting), 99));
+        vm.warp(150);
+        vm.prank(beneficiary);
+        vm.expectRevert(TokenVesting.InsufficientFunding.selector);
+        tokenVesting.release();
+    }
+
+    function test_SuccessfulRelease() public {
+            
+        studyToken = new StudyToken();
+
+        address token = address(studyToken);
+        address beneficiary = address(2);
+        uint256 allocation = 100;
+        uint256 start = 100;
+        uint256 cliff = 140;
+        uint256 end = 200;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+        assertTrue(studyToken.transfer(address(tokenVesting), 100));
+        vm.warp(150);
+        vm.expectEmit(true, false, false, true, address(tokenVesting));
+        emit TokenVesting.TokensReleased(beneficiary, 50);
+        vm.prank(beneficiary);
+        tokenVesting.release();
+        assertEq(tokenVesting.released(), 50);
+        assertEq(studyToken.balanceOf(beneficiary), 50);
+        assertEq(studyToken.balanceOf(address(tokenVesting)), 50);
+    }
+
 
 }

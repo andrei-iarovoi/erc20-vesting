@@ -3,9 +3,13 @@
 pragma solidity ^0.8.27;
 
 import {Math} from "lib/openzeppelin-contracts/contracts/utils/math/Math.sol";
+import {IERC20} from "lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol";
+import {SafeERC20} from "lib/openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol";
 
 contract TokenVesting {
- 
+
+    using SafeERC20 for IERC20;
+
     address public immutable token;
     address public immutable beneficiary;
     uint256 public immutable allocation;
@@ -19,7 +23,9 @@ contract TokenVesting {
     error InvalidSchedule();
     error Unauthorized();
     error NothingToRelease();
+    error InsufficientFunding();
 
+    event TokensReleased(address indexed beneficiary, uint256 amount);
 
     constructor (
         address _token,
@@ -80,5 +86,16 @@ contract TokenVesting {
         if (amount == 0) {
             revert NothingToRelease();
         }
+
+        uint256 balance = IERC20(token).balanceOf(address(this));
+        uint256 allocationRelease = allocation - released;
+
+        if (balance < allocationRelease) {
+            revert InsufficientFunding();
+        }
+
+        released += amount;
+        IERC20(token).safeTransfer(beneficiary, amount);
+        emit TokensReleased(beneficiary, amount);
     }
 }
