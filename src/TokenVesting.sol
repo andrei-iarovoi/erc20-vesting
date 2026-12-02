@@ -17,6 +17,9 @@ contract TokenVesting {
     error ZeroAddress();
     error ZeroAllocation();
     error InvalidSchedule();
+    error Unauthorized();
+    error NothingToRelease();
+
 
     constructor (
         address _token,
@@ -64,5 +67,18 @@ contract TokenVesting {
 
     function claimableAmount() public view returns (uint256) {
         return vestedAmount(block.timestamp) - released;
+    }
+
+    function release() public {
+
+        if(msg.sender != beneficiary) {
+            revert Unauthorized();
+        }
+
+        uint256 amount = claimableAmount();
+
+        if (amount == 0) {
+            revert NothingToRelease();
+        }
     }
 }
