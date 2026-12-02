@@ -310,4 +310,29 @@ contract TokenVestingTest is Test {
 
     }
 
+    function test_RevertWhen_NothingToRelease() public {
+        
+        address token = address(1);
+        address beneficiary = address(2);
+        uint256 allocation = 100;
+        uint256 start = 100;
+        uint256 cliff = 140;
+        uint256 end = 200;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+
+        vm.warp(130);
+        vm.prank(beneficiary);
+        vm.expectRevert(TokenVesting.NothingToRelease.selector);
+        tokenVesting.release();
+
+    }
+
 }
