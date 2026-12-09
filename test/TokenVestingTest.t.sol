@@ -419,5 +419,61 @@ contract TokenVestingTest is Test {
         assertEq(studyToken.balanceOf(address(tokenVesting)), 50);
     }
 
+    function test_ReleaseAtDifferentMoments() public {
 
+        studyToken = new StudyToken();
+
+        address token = address(studyToken);
+        address beneficiary = address(2);
+        uint256 allocation = 100;
+        uint256 start = 100;
+        uint256 cliff = 140;
+        uint256 end = 200;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+
+        assertTrue(studyToken.transfer(address(tokenVesting), 100));
+
+        // Первая выдача
+        vm.warp(150);
+
+        vm.expectEmit(true, false, false, true, address(tokenVesting));
+        emit TokenVesting.TokensReleased(beneficiary, 50);
+
+        vm.prank(beneficiary);
+        tokenVesting.release();
+
+        assertEq(tokenVesting.released(), 50);
+        assertEq(studyToken.balanceOf(beneficiary), 50);
+        assertEq(studyToken.balanceOf(address(tokenVesting)), 50);
+        assertEq(tokenVesting.claimableAmount(), 0);
+
+        // Вторая выдача
+        vm.warp(175);
+
+        assertEq(tokenVesting.claimableAmount(), 25);
+
+        vm.expectEmit(true, false, false, true, address(tokenVesting));
+        emit TokenVesting.TokensReleased(beneficiary, 25);
+
+        vm.prank(beneficiary);
+        tokenVesting.release();
+
+        assertEq(tokenVesting.released(), 75);
+        assertEq(studyToken.balanceOf(beneficiary), 75);
+        assertEq(studyToken.balanceOf(address(tokenVesting)), 25);
+        assertEq(tokenVesting.claimableAmount(), 0);
+
+        // Повторный вызов в тот же момент
+        vm.prank(beneficiary);
+        vm.expectRevert(TokenVesting.NothingToRelease.selector);
+        tokenVesting.release();
+    }
 }
