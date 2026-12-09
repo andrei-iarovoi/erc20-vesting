@@ -510,4 +510,36 @@ contract TokenVestingTest is Test {
         assertEq(studyToken.balanceOf(beneficiary), 100); 
         assertEq(studyToken.balanceOf(address(tokenVesting)), 20);
     }
+
+    function testFuzz_VestedAmountIsMonotonicAndBounded(
+        uint256 time1,
+        uint256 time2
+    ) public {
+
+        address token = address(1);
+        address beneficiary = address(2);
+        uint256 allocation = 100;
+        uint256 start = 100;
+        uint256 cliff = 140;
+        uint256 end = 200;
+
+        tokenVesting = new TokenVesting(
+            address(token),
+            address(beneficiary),
+            allocation,
+            start,
+            cliff,
+            end
+        );
+
+        time1 = bound(time1, 0, 300);
+        time2 = bound(time2, time1, 300);
+
+        uint256 amount1 = tokenVesting.vestedAmount(time1);
+        uint256 amount2 = tokenVesting.vestedAmount(time2);
+
+        assertLe(amount1, amount2);
+        assertLe(amount2, allocation);
+
+    }
 }
