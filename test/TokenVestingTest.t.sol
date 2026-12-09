@@ -476,4 +476,38 @@ contract TokenVestingTest is Test {
         vm.expectRevert(TokenVesting.NothingToRelease.selector);
         tokenVesting.release();
     }
+
+    function test_TransferDoesNotIncreaseTheAllocation() public {
+        studyToken = new StudyToken();
+
+        address token = address(studyToken);
+        address beneficiary = address(2);
+        uint256 allocation = 100;
+        uint256 start = 100;
+        uint256 cliff = 140;
+        uint256 end = 200;
+
+        tokenVesting = new TokenVesting(
+            token,
+            beneficiary,
+            allocation,
+            start,
+            cliff,
+            end
+        );
+
+        assertTrue(studyToken.transfer(address(tokenVesting), 120));
+
+        vm.warp(200);
+
+        vm.expectEmit (true, false, false, true, address(tokenVesting));
+        emit TokenVesting.TokensReleased(beneficiary, 100);
+        
+        vm.prank(beneficiary);
+        tokenVesting.release();
+
+        assertEq(tokenVesting.released(), 100);
+        assertEq(studyToken.balanceOf(beneficiary), 100); 
+        assertEq(studyToken.balanceOf(address(tokenVesting)), 20);
+    }
 }
