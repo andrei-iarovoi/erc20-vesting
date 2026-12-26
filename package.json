@@ -1,0 +1,33 @@
+{
+  "name": "erc20-vesting",
+  "version": "1.0.0",
+  "description": "**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**",
+  "main": "index.js",
+  "directories": {
+    "lib": "lib",
+    "test": "test"
+  },
+  "scripts": {
+    "vesting": "tsx cli/vesting.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrei-iarovoi/erc20-vesting.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/andrei-iarovoi/erc20-vesting/issues"
+  },
+  "homepage": "https://github.com/andrei-iarovoi/erc20-vesting#readme",
+  "dependencies": {
+    "viem": "2.58.15"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.10",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}
